@@ -392,6 +392,15 @@ func TestPublishToSharedImageGalleryBuildAzureImageTargetRegions(t *testing.T) {
 			},
 			expectedRegions: 2,
 		},
+		{
+			name: "named regions with mixed storage account types",
+			in: SIG{SigDestinationTargetRegions: []TargetRegion{
+				{Name: "unit-test-location", StorageAccountType: "Standard_ZRS"},
+				{Name: "unit-test-location-2", StorageAccountType: "Standard_LRS"},
+				{Name: "unit-test-location-3"},
+			}},
+			expectedRegions: 3,
+		},
 	}
 
 	for _, tc := range tt {
@@ -426,6 +435,13 @@ func TestPublishToSharedImageGalleryBuildAzureImageTargetRegions(t *testing.T) {
 			// default replica count
 			if (inputRegion.ReplicaCount == 0) && (*tr.RegionalReplicaCount != 1) {
 				t.Errorf("[%q]: expected configured region to with no replica count to default to 1 but got %d", tc.name, *tr.RegionalReplicaCount)
+			}
+
+			if inputRegion.StorageAccountType == "" && tr.StorageAccountType != nil {
+				t.Errorf("[%q]: expected region with no storage account type to leave it unset but got %q", tc.name, *tr.StorageAccountType)
+			}
+			if inputRegion.StorageAccountType != "" && (tr.StorageAccountType == nil || string(*tr.StorageAccountType) != inputRegion.StorageAccountType) {
+				t.Errorf("[%q]: expected configured region to contain storage account type %q but got %v", tc.name, inputRegion.StorageAccountType, tr.StorageAccountType)
 			}
 
 		}

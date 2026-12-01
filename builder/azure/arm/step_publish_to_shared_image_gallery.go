@@ -117,6 +117,12 @@ func buildAzureImageTargetRegions(sig SharedImageGalleryDestination) []galleryim
 		}
 
 		tr.RegionalReplicaCount = &replicas
+
+		// Leave unset so Azure falls back to the gallery-level storage account type
+		if r.StorageAccountType != "" {
+			storageAccountType := galleryimageversions.StorageAccountType(r.StorageAccountType)
+			tr.StorageAccountType = &storageAccountType
+		}
 		targetRegions = append(targetRegions, tr)
 	}
 	return targetRegions
@@ -278,6 +284,11 @@ func (s *StepPublishToSharedImageGallery) Run(ctx context.Context, stateBag mult
 		}
 	}
 	s.say(fmt.Sprintf(" -> SIG storage account type              : '%s'", sharedImageGallery.SigDestinationStorageAccountType))
+	for _, r := range sharedImageGallery.SigDestinationTargetRegions {
+		if r.StorageAccountType != "" {
+			s.say(fmt.Sprintf("   -> Region %s storage account type     : '%s'", r.Name, r.StorageAccountType))
+		}
+	}
 	s.say(fmt.Sprintf(" -> SIG image version endoflife date      : '%s'", miSGImageVersionEndOfLifeDate))
 	s.say(fmt.Sprintf(" -> SIG image version exclude from latest : '%t'", miSGImageVersionExcludeFromLatest))
 	replicationMode := galleryimageversions.ReplicationModeFull
