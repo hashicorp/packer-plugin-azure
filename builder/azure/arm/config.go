@@ -153,6 +153,11 @@ type TargetRegion struct {
 	// Replica count must be between 1 and 100, but 50 replicas should be sufficient for most use cases.
 	// When using shallow replication `use_shallow_replication=true` the value can only be 1 for the primary build region.
 	ReplicaCount int64 `mapstructure:"replicas"`
+	// Specify a storage account type for the Image Version replicas in this region.
+	// Accepted values are `Standard_LRS`, `Standard_ZRS` and `Premium_LRS`.
+	// When unset, the `storage_account_type` of the `shared_image_gallery_destination` block is used (default `Standard_LRS`).
+	// Useful when replicating to regions that do not support `Standard_ZRS`.
+	StorageAccountType string `mapstructure:"storage_account_type"`
 }
 
 type Spot struct {
@@ -263,6 +268,7 @@ type Config struct {
 	//     }
 	//     target_region {
 	//       name = "regionC"
+	//       storage_account_type = "Standard_ZRS"
 	//     }
 	// }
 	// shared_image_gallery_timeout = "60m"
@@ -1641,6 +1647,11 @@ func assertRequiredParametersSet(c *Config, errs *packersdk.MultiError) {
 
 	if ok, err := assertSigAllowedStorageAccountType(c.SharedGalleryDestination.SigDestinationStorageAccountType); !ok {
 		errs = packersdk.MultiErrorAppend(errs, err)
+	}
+	for _, r := range c.SharedGalleryDestination.SigDestinationTargetRegions {
+		if ok, _ := assertSigAllowedStorageAccountType(r.StorageAccountType); !ok {
+			errs = packersdk.MultiErrorAppend(errs, fmt.Errorf("%q is not an accepted value for shared_image_gallery_destination.target_region[%q].storage_account_type; accepted values are %v", r.StorageAccountType, r.Name, galleryimageversions.PossibleValuesForStorageAccountType()))
+		}
 	}
 
 	switch c.DiskCachingType {
