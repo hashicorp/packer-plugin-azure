@@ -230,6 +230,7 @@ Providing `temp_resource_group_name` or `location` in combination with
       }
       target_region {
         name = "regionC"
+        storage_account_type = "Standard_ZRS"
       }
   }
   shared_image_gallery_timeout = "60m"
@@ -743,6 +744,11 @@ The `target_regions` block is available inside the `shared_image_gallery_destina
 - `replicas` (int64) - The number of replicas of the Image Version to be created within the region. Defaults to 1.
   Replica count must be between 1 and 100, but 50 replicas should be sufficient for most use cases.
   When using shallow replication `use_shallow_replication=true` the value can only be 1 for the primary build region.
+
+- `storage_account_type` (string) - Specify a storage account type for the Image Version replicas in this region.
+  Accepted values are `Standard_LRS`, `Standard_ZRS` and `Premium_LRS`.
+  When unset, the `storage_account_type` of the `shared_image_gallery_destination` block is used.
+  Useful when replicating to regions that do not support `Standard_ZRS`.
 
 <!-- End of code generated from the comments of the TargetRegion struct in builder/azure/arm/config.go; -->
 
