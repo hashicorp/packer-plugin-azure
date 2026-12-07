@@ -2651,6 +2651,40 @@ func TestConfigShouldRejectSharedImageGalleryInvalidStorageAccountType(t *testin
 
 }
 
+func TestConfigShouldRejectInvalidTargetRegionStorageAccountType(t *testing.T) {
+	config := map[string]interface{}{
+		"image_offer":     "ignore",
+		"image_publisher": "ignore",
+		"image_sku":       "ignore",
+		"location":        "ignore",
+		"subscription_id": "ignore",
+		"communicator":    "none",
+		"os_type":         constants.Target_Linux,
+		"shared_image_gallery_destination": map[string]interface{}{
+			"resource_group": "ignore",
+			"gallery_name":   "ignore",
+			"image_name":     "ignore",
+			"image_version":  "1.0.1",
+			"target_region": []map[string]string{
+				{"name": "centralus", "storage_account_type": "Standard_ZRS"},
+				{"name": "westus", "storage_account_type": "--invalid--"},
+			},
+		},
+	}
+
+	var c Config
+	_, err := c.Prepare(config, getPackerConfiguration())
+	if err == nil {
+		t.Fatal("expected config to reject an invalid per-region storage_account_type")
+	}
+	if !strings.Contains(err.Error(), `"--invalid--" is not an accepted value for shared_image_gallery_destination.target_region["westus"].storage_account_type`) {
+		t.Errorf("unexpected error: %s", err)
+	}
+	if strings.Contains(err.Error(), `target_region["centralus"]`) {
+		t.Errorf("expected valid target_region storage_account_type to be accepted, got: %s", err)
+	}
+}
+
 func TestConfigShouldRejectSharedImageGalleryWithVhdTarget(t *testing.T) {
 	config := map[string]interface{}{
 		"location":        "ignore",
