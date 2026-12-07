@@ -3,6 +3,12 @@
 Please refer to [releases](https://github.com/hashicorp/packer-plugin-azure/releases) for the latest CHANGELOG information.
 
 ---
+## Unreleased
+
+## What's Changed
+### Exciting New Features
+* Add `storage_account_type` to the `target_region` block of `shared_image_gallery_destination` in the `azure-arm` builder, allowing a per-region storage account type (e.g. `Standard_ZRS` where supported, `Standard_LRS` elsewhere) [GH-669](https://github.com/hashicorp/packer-plugin-azure/pull/669)
+
 ## 2.6.5 (October 28, 2026)
 
 ## What's Changed
