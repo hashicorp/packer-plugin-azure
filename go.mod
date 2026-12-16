@@ -23,8 +23,8 @@ require (
 	github.com/Azure/azure-sdk-for-go/sdk/keyvault/azsecrets v0.12.0
 	github.com/dimchansky/utfbom v1.1.1
 	github.com/golang-jwt/jwt/v5 v5.2.2
-	github.com/hashicorp/go-azure-sdk/resource-manager v0.20260417.1195006
-	github.com/hashicorp/go-azure-sdk/sdk v0.20260417.1195006
+	github.com/hashicorp/go-azure-sdk/resource-manager v0.20260429.1195329
+	github.com/hashicorp/go-azure-sdk/sdk v0.20260429.1195329
 	github.com/mitchellh/go-homedir v1.1.0
 	github.com/tombuildsstuff/giovanni v0.27.0
 )
