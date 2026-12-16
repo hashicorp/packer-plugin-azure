@@ -41,6 +41,7 @@
             "tenantId": "[parameters('tenantId')]"
           }
         ],
+        "enableRbacAuthorization": false,
         "enableSoftDelete": "true",
         "enabledForDeployment": "true",
         "enabledForTemplateDeployment": "true",
@@ -75,7 +76,7 @@
     }
   ],
   "variables": {
-    "apiVersion": "2022-07-01",
+    "apiVersion": "2026-02-01",
     "location": "[resourceGroup().location]"
   }
 }

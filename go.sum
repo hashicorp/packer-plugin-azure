@@ -226,10 +226,10 @@ github.com/hashicorp/errwrap v1.1.0 h1:OxrOeh75EUXMY8TBjag2fzXGZ40LB6IKw45YeGUDY
 github.com/hashicorp/errwrap v1.1.0/go.mod h1:YH+1FKiLXxHSkmPseP+kNlulaMuP3n2brvKWEqk/Jc4=
 github.com/hashicorp/go-azure-helpers v0.76.2 h1:59isOIbH9GQky32/yReufDWEyb+k8y4wL33FKlMj6zA=
 github.com/hashicorp/go-azure-helpers v0.76.2/go.mod h1:K+woaDnRuEg2qyg8pWMLeYhIcH7QAcUGLFlBHoF/WhA=
-github.com/hashicorp/go-azure-sdk/resource-manager v0.20260417.1195006 h1:k+gdek33d9rlzgyV7mRgibnP7Elgv1UzxlDYOdvQImE=
-github.com/hashicorp/go-azure-sdk/resource-manager v0.20260417.1195006/go.mod h1:NYD9+41kCIhNjUzk9dLWJOBm1WQjJcgvOfnvRerdQAE=
-github.com/hashicorp/go-azure-sdk/sdk v0.20260417.1195006 h1:WE7yK49ugGqSlfO/xHiOHY4MklrlsfrCc9he12gDKUU=
-github.com/hashicorp/go-azure-sdk/sdk v0.20260417.1195006/go.mod h1:f7jjJ/cl52ErcUVFr0XXmY+8Qajgi/AM3QbB6HVw5oc=
+github.com/hashicorp/go-azure-sdk/resource-manager v0.20260429.1195329 h1:UlkSKjFm2lchxXY4d2iioECnLjekv2R1ZkYoQsVrI84=
+github.com/hashicorp/go-azure-sdk/resource-manager v0.20260429.1195329/go.mod h1:XlC9NYhsg11pXCYUOIAK/mPJrQBAiVTYTLyGMaN31YU=
+github.com/hashicorp/go-azure-sdk/sdk v0.20260429.1195329 h1:WdTLendjDFKcyhv/6XGSNB3XMtaou8cfnPZcsEEhXXo=
+github.com/hashicorp/go-azure-sdk/sdk v0.20260429.1195329/go.mod h1:f7jjJ/cl52ErcUVFr0XXmY+8Qajgi/AM3QbB6HVw5oc=
 github.com/hashicorp/go-cleanhttp v0.5.0/go.mod h1:JpRdi6/HCYpAwUzNwuwqhbovhLtngrth3wmdIIUrZ80=
 github.com/hashicorp/go-cleanhttp v0.5.2 h1:035FKYIWjmULyFRBKPs8TBQoi0x6d9G4xc9neXJWAZQ=
 github.com/hashicorp/go-cleanhttp v0.5.2/go.mod h1:kO/YDlP8L1346E6Sodw+PrpBSV4/SoxCXGY6BqNFT48=

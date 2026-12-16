@@ -933,7 +933,7 @@ const KeyVault = `{
     }
   },
   "variables": {
-    "apiVersion": "2022-07-01",
+    "apiVersion": "2026-02-01",
     "location": "[resourceGroup().location]"
   },
   "resources": [
@@ -946,6 +946,7 @@ const KeyVault = `{
         "enabledForDeployment": "true",
         "enabledForTemplateDeployment": "true",
         "enableSoftDelete": "true",
+        "enableRbacAuthorization": false,
         "tenantId": "[parameters('tenantId')]",
         "accessPolicies": [
           {

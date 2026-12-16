@@ -121,6 +121,7 @@ type Properties struct {
 	EnabledForDeployment         *string                                       `json:"enabledForDeployment,omitempty"`
 	EnabledForTemplateDeployment *string                                       `json:"enabledForTemplateDeployment,omitempty"`
 	EnableSoftDelete             *string                                       `json:"enableSoftDelete,omitempty"`
+	EnableRbacAuthorization      *bool                                         `json:"enableRbacAuthorization,omitempty"`
 	HardwareProfile              *hashiVMSDK.HardwareProfile                   `json:"hardwareProfile,omitempty"`
 	IPConfigurations             *[]hashiPublicIPSDK.IPConfiguration           `json:"ipConfigurations,omitempty"`
 	EnableAcceleratedNetworking  *bool                                         `json:"enableAcceleratedNetworking,omitempty"`
