@@ -219,6 +219,9 @@ func TestStepCaptureImageShouldNotCallGeneralizeIfSpecializedIsTrue(t *testing.T
 	}
 
 	stateBag := createTestStateBagStepCaptureImage()
+	stateBag.Put(constants.ArmIsManagedImage, false)
+	stateBag.Put(constants.ArmIsVHDSaveToStorage, false)
+	stateBag.Put(constants.ArmIsSIGImage, true)
 	stateBag.Put(constants.ArmSharedImageGalleryDestinationSpecialized, true)
 	var result = testSubject.Run(context.Background(), stateBag)
 	if result != multistep.ActionContinue {
@@ -230,6 +233,74 @@ func TestStepCaptureImageShouldNotCallGeneralizeIfSpecializedIsTrue(t *testing.T
 	}
 	if generalizeCount != 0 {
 		t.Fatalf("Expected generalize to not be called, was called %d times", generalizeCount)
+	}
+}
+
+func TestStepCaptureImageShouldCaptureVHDWhenSpecializedIsTrue(t *testing.T) {
+	generalizeCount := 0
+	var grantedDisks []string
+	var copiedDisks []string
+	var revokedDisks []string
+
+	testSubject := &StepCaptureImage{
+		config: &Config{
+			tmpOSDiskName:        "tmpOSDiskName",
+			tmpDataDiskName:      "tmpDataDiskName",
+			AdditionalDiskSize:   []int32{64},
+			CaptureContainerName: "CaptureContainerName",
+			CaptureNamePrefix:    "CaptureNamePrefix",
+		},
+		generalizeVM: func(context.Context, virtualmachines.VirtualMachineId) error {
+			generalizeCount++
+			return nil
+		},
+		getVMInternalID: func(context.Context, virtualmachines.VirtualMachineId) (string, error) {
+			return "vm-internal-id", nil
+		},
+		grantAccess: func(_ context.Context, _ string, _ string, diskName string) (string, error) {
+			grantedDisks = append(grantedDisks, diskName)
+			return "https://example.invalid/sas", nil
+		},
+		copyToStorage: func(_ context.Context, _ string, _ string, diskName string, _ string) error {
+			copiedDisks = append(copiedDisks, diskName)
+			return nil
+		},
+		revokeAccess: func(_ context.Context, _ string, _ string, diskName string) error {
+			revokedDisks = append(revokedDisks, diskName)
+			return nil
+		},
+		say:   func(message string) {},
+		error: func(e error) {},
+	}
+
+	stateBag := createTestStateBagStepCaptureImage()
+	stateBag.Put(constants.ArmIsManagedImage, false)
+	stateBag.Put(constants.ArmIsVHDSaveToStorage, true)
+	stateBag.Put(constants.ArmIsSIGImage, true)
+	stateBag.Put(constants.ArmSharedImageGalleryDestinationSpecialized, true)
+
+	result := testSubject.Run(context.Background(), stateBag)
+	if result != multistep.ActionContinue {
+		t.Fatalf("Expected the step to return 'ActionContinue', but got '%d'.", result)
+	}
+	if _, ok := stateBag.GetOk(constants.Error); ok {
+		t.Fatalf("Expected the step to not set stateBag['%s'], but it was.", constants.Error)
+	}
+	if generalizeCount != 0 {
+		t.Fatalf("Expected generalize to not be called, was called %d times", generalizeCount)
+	}
+
+	expectedDisks := []string{"tmpOSDiskName", "tmpDataDiskName-1"}
+	if len(grantedDisks) != len(expectedDisks) || grantedDisks[0] != expectedDisks[0] || grantedDisks[1] != expectedDisks[1] {
+		t.Fatalf("Expected grantAccess for %v, got %v", expectedDisks, grantedDisks)
+	}
+	if len(copiedDisks) != len(expectedDisks) || copiedDisks[0] != expectedDisks[0] || copiedDisks[1] != expectedDisks[1] {
+		t.Fatalf("Expected copyToStorage for %v, got %v", expectedDisks, copiedDisks)
+	}
+
+	testSubject.Cleanup(stateBag)
+	if len(revokedDisks) != len(expectedDisks) || revokedDisks[0] != expectedDisks[0] || revokedDisks[1] != expectedDisks[1] {
+		t.Fatalf("Expected Cleanup to revoke access for %v, got %v", expectedDisks, revokedDisks)
 	}
 }
 

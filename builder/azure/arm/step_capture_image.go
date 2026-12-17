@@ -125,7 +125,6 @@ func (s *StepCaptureImage) Run(ctx context.Context, state multistep.StateBag) mu
 	var subscriptionId = state.Get(constants.ArmSubscription).(string)
 	var isVHDSaveToStorage = state.Get(constants.ArmIsVHDSaveToStorage).(bool)
 	var isManagedImage = state.Get(constants.ArmIsManagedImage).(bool)
-	var isSIGImage = state.Get(constants.ArmIsSIGImage).(bool)
 	var skipGeneralization = state.Get(constants.ArmSharedImageGalleryDestinationSpecialized).(bool)
 
 	vmId := virtualmachines.NewVirtualMachineID(subscriptionId, resourceGroupName, computeName)
@@ -161,56 +160,53 @@ func (s *StepCaptureImage) Run(ctx context.Context, state multistep.StateBag) mu
 				return multistep.ActionHalt
 			}
 		}
+	}
 
-		if isVHDSaveToStorage {
-			// VHD Builds are created with a field called the VMId in its name
-			// Get that ID before capturing the VM so that we know where the resultant VHD is stored
-			vmInternalID, err := s.getVMInternalID(ctx, vmId)
-			if err != nil {
-				err = fmt.Errorf("failed to get build VM before capturing image with err : %s", err)
-				state.Put(constants.Error, err)
-				s.error(err)
-				return multistep.ActionHalt
-			}
+	if isVHDSaveToStorage {
+		// VHD Builds are created with a field called the VMId in its name
+		// Get that ID before capturing the VM so that we know where the resultant VHD is stored
+		vmInternalID, err := s.getVMInternalID(ctx, vmId)
+		if err != nil {
+			err = fmt.Errorf("failed to get build VM before capturing image with err : %s", err)
+			state.Put(constants.Error, err)
+			s.error(err)
+			return multistep.ActionHalt
+		}
 
-			s.say(fmt.Sprintf(" -> VM Internal ID            : '%s'", vmInternalID))
-			state.Put(constants.ArmBuildVMInternalId, vmInternalID)
+		s.say(fmt.Sprintf(" -> VM Internal ID            : '%s'", vmInternalID))
+		state.Put(constants.ArmBuildVMInternalId, vmInternalID)
 
-			s.say("OS Disk ...")
-			var osDiskName = s.config.tmpOSDiskName
-			s.say(fmt.Sprintf(" -> osDiskName                : '%s'", osDiskName))
-			err = s.captureVHD(ctx, subscriptionId, resourceGroupName, osDiskName)
-			if err != nil {
-				err = fmt.Errorf("failed to capture OS Disk with err : %s", err)
-				state.Put(constants.Error, err)
-				s.error(err)
-				return multistep.ActionHalt
-			}
+		s.say("OS Disk ...")
+		var osDiskName = s.config.tmpOSDiskName
+		s.say(fmt.Sprintf(" -> osDiskName                : '%s'", osDiskName))
+		err = s.captureVHD(ctx, subscriptionId, resourceGroupName, osDiskName)
+		if err != nil {
+			err = fmt.Errorf("failed to capture OS Disk with err : %s", err)
+			state.Put(constants.Error, err)
+			s.error(err)
+			return multistep.ActionHalt
+		}
 
-			additionalDiskCount := len(s.config.AdditionalDiskSize)
-			if additionalDiskCount > 0 {
-				s.say("Data Disk ...")
-				var dataDiskName = s.config.tmpDataDiskName
-				s.say(fmt.Sprintf(" -> dataDiskName              : '%s'", dataDiskName))
+		additionalDiskCount := len(s.config.AdditionalDiskSize)
+		if additionalDiskCount > 0 {
+			s.say("Data Disk ...")
+			var dataDiskName = s.config.tmpDataDiskName
+			s.say(fmt.Sprintf(" -> dataDiskName              : '%s'", dataDiskName))
 
-				for i := range additionalDiskCount {
-					subDataDiskName := fmt.Sprintf("%s-%d", dataDiskName, i+1)
+			for i := range additionalDiskCount {
+				subDataDiskName := fmt.Sprintf("%s-%d", dataDiskName, i+1)
 
-					err = s.captureVHD(ctx, subscriptionId, resourceGroupName, subDataDiskName)
-					if err != nil {
-						err = fmt.Errorf("failed to capture data Disk with err : %s", err)
-						state.Put(constants.Error, err)
-						s.error(err)
-						return multistep.ActionHalt
-					}
+				err = s.captureVHD(ctx, subscriptionId, resourceGroupName, subDataDiskName)
+				if err != nil {
+					err = fmt.Errorf("failed to capture data Disk with err : %s", err)
+					state.Put(constants.Error, err)
+					s.error(err)
+					return multistep.ActionHalt
 				}
 			}
 		}
-
-		if isSIGImage {
-			return multistep.ActionContinue
-		}
 	}
+
 	return multistep.ActionContinue
 }
 
